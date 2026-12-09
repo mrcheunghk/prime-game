@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚀 質數星際大挑戰 - 小學四年級數學樂園</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts 圓體字型，適合兒童閱讀 -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+    <!-- 引入 FontAwesome 圖示 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 50%, #e0e7ff 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* 兒童友善的立體按鈕效果 */
+        .btn-3d {
+            transition: all 0.15s ease;
+            box-shadow: 0 6px 0 rgba(0, 0, 0, 0.15);
+        }
+        .btn-3d:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.15);
+        }
+
+        /* 輸入框隱藏上下箭頭，保持介面整潔 */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+
+        /* 飄浮動畫 */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        /* 錯誤震動動畫 */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        .animate-shake {
+            animation: shake 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body class="text-slate-800 p-3 sm:p-6 flex flex-col items-center">
+
+    <!-- 頂部標題區 -->
+    <header class="w-full max-w-4xl text-center mb-6 mt-2">
+        <div class="inline-flex items-center justify-center bg-white/90 backdrop-blur-sm px-6 py-3 rounded-full shadow-md border-4 border-amber-300 animate-float">
+            <span class="text-3xl sm:text-4xl mr-3">🚀</span>
+            <h1 class="text-2xl sm:text-4xl font-black text-indigo-600 tracking-wide">
+                100以內質數大挑戰
+            </h1>
+            <span class="text-3xl sm:text-4xl ml-3">🌟</span>
+        </div>
+        <p class="text-slate-600 font-bold mt-3 text-sm sm:text-base">
+            找出所有 100 以內的質數（共有 25 個），成為數學小博士！
+        </p>
+    </header>
+
+    <!-- 自訂提示訊息框 (取代 alert) -->
+    <div id="toast-box" class="fixed top-5 left-1/2 transform -translate-x-1/2 z-50 hidden transition-all duration-300">
+        <div id="toast-content" class="bg-rose-500 text-white font-bold px-6 py-3 rounded-2xl shadow-xl border-2 border-white flex items-center space-x-2 text-lg">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <span id="toast-message">提示訊息</span>
+        </div>
+    </div>
+
+    <!-- 主容器 -->
+    <main class="w-full max-w-4xl">
+
+        <!-- 畫面 1：歡迎與輸入姓名 -->
+        <section id="welcome-screen" class="bg-white rounded-3xl p-6 sm:p-10 shadow-xl border-4 border-indigo-200 text-center max-w-xl mx-auto">
+            <div class="w-24 h-24 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-4 border-4 border-amber-300 text-5xl">
+                🧑‍🚀
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-800 mb-2">準備好出發了嗎？</h2>
+            <p class="text-slate-500 mb-6 font-medium">請輸入你的大名，系統會幫你計時並記錄到英雄榜喔！</p>
+
+            <div class="mb-6">
+                <label for="student-name" class="block text-left text-indigo-700 font-bold mb-2 ml-2 text-lg">
+                    <i class="fa-solid fa-user-astronaut mr-1"></i> 挑戰者姓名：
+                </label>
+                <input type="text" id="student-name" maxlength="12" placeholder="例如：陳大文 / 4A 王小明"
+                    class="w-full px-5 py-4 text-xl font-bold text-center rounded-2xl border-4 border-indigo-200 focus:border-indigo-500 focus:outline-none bg-indigo-50/50 transition-colors">
+            </div>
+
+            <!-- 小提示卡片 -->
+            <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4 mb-6 text-left text-sm sm:text-base text-sky-800">
+                <p class="font-bold mb-1"><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i> 質數小提示：</p>
+                <ul class="list-disc list-inside space-y-1">
+                    <li>質數只有 <strong>1</strong> 和 <strong>它自己</strong> 兩個因數。</li>
+                    <li><strong>1 不是質數</strong>，最小的質數是 <strong>2</strong>。</li>
+                    <li>輸入順序不限，重複輸入相同的數字只會算一次喔！</li>
+                </ul>
+            </div>
+
+            <button onclick="startGame()" class="btn-3d w-full bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white font-black text-2xl py-4 rounded-2xl tracking-wider cursor-pointer">
+                開始計時挑戰！ <i class="fa-solid fa-play ml-2"></i>
+            </button>
+        </section>
+
+        <!-- 畫面 2：挑戰進行中與結果顯示 -->
+        <section id="game-screen" class="hidden">
+            <!-- 狀態列：玩家名稱、計時器、已填數量 -->
+            <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-lg border-4 border-indigo-200 mb-6 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center space-x-3">
+                    <div class="w-12 h-12 bg-indigo-100 rounded-2xl flex items-center justify-center text-2xl">
+                        🧑‍🚀
+                    </div>
+                    <div>
+                        <span class="text-xs font-bold text-slate-400 block">挑戰者</span>
+                        <span id="display-name" class="text-lg sm:text-xl font-black text-indigo-700">同學</span>
+                    </div>
+                </div>
+
+                <!-- 計時器 -->
+                <div class="bg-amber-100 border-2 border-amber-300 px-5 py-2 rounded-2xl flex items-center space-x-2">
+                    <i class="fa-solid fa-stopwatch text-amber-600 text-xl"></i>
+                    <span class="text-sm font-bold text-amber-800">時間：</span>
+                    <span id="timer-display" class="text-2xl font-black text-amber-700 font-mono">00:00</span>
+                </div>
+
+                <!-- 進度顯示 -->
+                <div class="bg-emerald-100 border-2 border-emerald-300 px-5 py-2 rounded-2xl flex items-center space-x-2">
+                    <i class="fa-solid fa-check-to-slot text-emerald-600 text-xl"></i>
+                    <span class="text-sm font-bold text-emerald-800">已填寫：</span>
+                    <span id="filled-count" class="text-2xl font-black text-emerald-700">0 / 25</span>
+                </div>
+            </div>
+
+            <!-- 成績結算看板 (完成後顯示) -->
+            <div id="result-banner" class="hidden bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 text-white rounded-3xl p-6 sm:p-8 shadow-xl mb-6 text-center border-4 border-amber-300">
+                <h3 id="result-title" class="text-2xl sm:text-3xl font-black mb-2">🎉 挑戰完成！太棒了！ 🎉</h3>
+                <div class="flex flex-wrap justify-center gap-4 sm:gap-8 my-4">
+                    <div class="bg-white/20 backdrop-blur-sm rounded-2xl px-6 py-3">
+                        <span class="block text-sm font-bold text-amber-200">答對數量</span>
+                        <span id="score-display" class="text-3xl sm:text-4xl font-black">25 / 25 個正確</span>
+                    </div>
+                    <div class="bg-white/20 backdrop-blur-sm rounded-2xl px-6 py-3">
+                        <span class="block text-sm font-bold text-amber-200">總共花費時間</span>
+                        <span id="final-time-display" class="text-3xl sm:text-4xl font-black">01:25</span>
+                    </div>
+                </div>
+                <!-- 漏掉的質數提示區 -->
+                <div id="missed-primes-box" class="hidden bg-white/95 text-slate-800 rounded-2xl p-4 mt-4 text-left max-w-2xl mx-auto">
+                    <p class="font-bold text-rose-600 mb-2"><i class="fa-solid fa-magnifying-glass mr-1"></i> 你漏掉了這些質數喔（一起記起來吧）：</p>
+                    <div id="missed-primes-list" class="flex flex-wrap gap-2"></div>
+                </div>
+            </div>
+
+            <!-- 25個輸入框網格 -->
+            <div class="bg-white rounded-3xl p-5 sm:p-8 shadow-xl border-4 border-indigo-200 mb-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg sm:text-xl font-black text-slate-700">
+                        <i class="fa-solid fa-grid-2 text-indigo-500 mr-2"></i>請在下方格子輸入 25 個質數：
+                    </h3>
+                    <button id="clear-btn" onclick="clearInputs()" class="text-sm font-bold text-slate-500 hover:text-rose-500 bg-slate-100 hover:bg-rose-50 px-3 py-1.5 rounded-xl transition-colors cursor-pointer">
+                        <i class="fa-solid fa-eraser mr-1"></i>清空重填
+                    </button>
+                </div>
+
+                <!-- 5x5 響應式輸入網格 -->
+                <div id="inputs-grid" class="grid grid-cols-5 gap-2.5 sm:gap-4">
+                    <!-- JavaScript 動態生成 25 個輸入框 -->
+                </div>
+
+                <!-- 圖例說明 (批改後顯示) -->
+                <div id="legend-box" class="hidden mt-6 pt-4 border-t-2 border-slate-100 flex flex-wrap justify-center gap-6 text-sm font-bold">
+                    <div class="flex items-center text-emerald-700">
+                        <span class="w-6 h-6 rounded-lg bg-emerald-100 border-2 border-emerald-500 inline-flex items-center justify-center mr-2 text-xs">✅</span>
+                        正確的質數
+                    </div>
+                    <div class="flex items-center text-rose-700">
+                        <span class="w-6 h-6 rounded-lg bg-rose-100 border-2 border-rose-500 inline-flex items-center justify-center mr-2 text-xs">❌</span>
+                        不是質數 / 重複 / 空白
+                    </div>
+                </div>
+            </div>
+
+            <!-- 底部操作按鈕 -->
+            <div class="flex flex-col sm:flex-row gap-4 justify-center mb-8">
+                <button id="submit-btn" onclick="submitAnswers()" class="btn-3d bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-500 hover:to-teal-600 text-white font-black text-xl sm:text-2xl py-4 px-10 rounded-2xl cursor-pointer flex-1 max-w-md mx-auto">
+                    <i class="fa-solid fa-paper-plane mr-2"></i> 完成並交卷！
+                </button>
+                <button id="restart-btn" onclick="resetToWelcome()" class="hidden btn-3d bg-gradient-to-r from-indigo-500 to-blue-600 hover:from-indigo-600 hover:to-blue-700 text-white font-black text-xl py-4 px-8 rounded-2xl cursor-pointer">
+                    <i class="fa-solid fa-rotate-right mr-2"></i> 再挑戰一次 / 換人挑戰
+                </button>
+            </div>
+        </section>
+
+        <!-- 畫面 3：英雄榜 (始終顯示在下方，方便學生查看與激勵) -->
+        <section class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-4 border-amber-300 mb-8">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
+                <div class="flex items-center space-x-3">
+                    <span class="text-3xl">🏆</span>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-black text-amber-600">質數小博士英雄榜</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 font-bold">依「答對題數」由高到低排序，同分則比「速度」喔！</p>
+                    </div>
+                </div>
+                <button onclick="openAdminModal()" class="text-xs font-bold text-slate-400 hover:text-rose-500 px-3 py-1.5 rounded-xl border border-slate-200 hover:border-rose-200 transition-colors cursor-pointer flex items-center gap-1">
+                    <i class="fa-solid fa-lock"></i> 清除紀錄
+                </button>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-amber-50 text-amber-800 border-b-2 border-amber-200 text-sm sm:text-base">
+                            <th class="py-3 px-4 rounded-tl-xl">名次</th>
+                            <th class="py-3 px-4">挑戰者姓名</th>
+                            <th class="py-3 px-4">答對數量</th>
+                            <th class="py-3 px-4">花費時間</th>
+                            <th class="py-3 px-4 rounded-tr-xl hidden sm:table-cell">挑戰日期</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboard-body" class="divide-y divide-slate-100 font-bold text-slate-700 text-sm sm:text-base">
+                        <!-- JavaScript 動態生成排行榜 -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 管理員驗證視窗 (自訂 Modal，取代 prompt/confirm) -->
+    <div id="admin-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-sm w-full shadow-2xl border-4 border-indigo-200 text-center">
+            <div class="w-16 h-16 bg-rose-100 text-rose-500 rounded-full flex items-center justify-center mx-auto mb-3 text-3xl border-2 border-rose-200">
+                <i class="fa-solid fa-user-shield"></i>
+            </div>
+            <h3 class="text-xl font-black text-slate-800 mb-1">管理員身份驗證</h3>
+            <p class="text-sm text-slate-500 font-bold mb-4">請輸入管理員密碼以清除英雄榜紀錄<br><span class="text-xs text-indigo-500">（預設密碼：8888）</span></p>
+            
+            <input type="password" id="admin-password" placeholder="請輸入密碼" 
+                class="w-full px-4 py-3 text-center text-xl font-black tracking-widest rounded-2xl border-3 border-slate-200 focus:border-indigo-500 focus:outline-none mb-4 bg-slate-50">
+            
+            <div class="flex gap-3">
+                <button onclick="closeAdminModal()" class="flex-1 py-3 rounded-2xl font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors cursor-pointer">
+                    取消
+                </button>
+                <button onclick="verifyAndClearLeaderboard()" class="btn-3d flex-1 py-3 rounded-2xl font-black text-white bg-rose-500 hover:bg-rose-600 transition-colors cursor-pointer">
+                    確認清除
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 100以內的所有25個質數
+        const PRIMES_UNDER_100 = [
+            2, 3, 5, 7, 11, 13, 17, 19, 23, 29,
+            31, 37, 41, 43, 47, 53, 59, 61, 67, 71,
+            73, 79, 83, 89, 97
+        ];
+
+        // 管理員密碼設定 (老師可在此修改)
+        const ADMIN_PASSWORD = "7758";
+
+        // 遊戲狀態變數
+        let studentName = "";
+        let timerInterval = null;
+        let secondsElapsed = 0;
+        let isSubmitted = false;
+
+        // 預設英雄榜假資料（讓一開始畫面不單調，激發學生挑戰慾望）
+        const DEFAULT_LEADERBOARD = [
+            { name: "數學小天才", score: 25, time: 42, date: "示範紀錄" },
+            { name: "4B 陳小美", score: 25, time: 68, date: "示範紀錄" },
+            { name: "4A 林大宇", score: 22, time: 55, date: "示範紀錄" }
+        ];
+
+        // 初始化頁面
+        window.onload = function() {
+            createInputGrid();
+            renderLeaderboard();
+        };
+
+        // 顯示友善提示訊息 (取代 alert)
+        function showToast(message, isSuccess = false) {
+            const toastBox = document.getElementById('toast-box');
+            const toastContent = document.getElementById('toast-content');
+            const toastMsg = document.getElementById('toast-message');
+
+            toastMsg.textContent = message;
+            if (isSuccess) {
+                toastContent.className = "bg-emerald-500 text-white font-bold px-6 py-3 rounded-2xl shadow-xl border-2 border-white flex items-center space-x-2 text-lg";
+            } else {
+                toastContent.className = "bg-rose-500 text-white font-bold px-6 py-3 rounded-2xl shadow-xl border-2 border-white flex items-center space-x-2 text-lg";
+            }
+
+            toastBox.classList.remove('hidden');
+            setTimeout(() => {
+                toastBox.classList.add('hidden');
+            }, 3000);
+        }
+
+        // 建立 25 個輸入格子
+        function createInputGrid() {
+            const grid = document.getElementById('inputs-grid');
+            grid.innerHTML = '';
+
+            for (let i = 0; i < 25; i++) {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'relative flex flex-col items-center';
+
+                // 題號小標籤
+                const badge = document.createElement('span');
+                badge.className = 'text-xs font-bold text-slate-400 mb-1';
+                badge.textContent = `#${i + 1}`;
+
+                // 數字輸入框
+                const input = document.createElement('input');
+                input.type = 'number';
+                input.min = '1';
+                input.max = '100';
+                input.id = `prime-input-${i}`;
+                input.placeholder = '?';
+                input.className = 'prime-input w-full h-12 sm:h-14 text-center text-xl sm:text-2xl font-black text-indigo-700 bg-indigo-50/60 border-3 border-indigo-200 rounded-2xl focus:border-indigo-500 focus:bg-white focus:outline-none transition-all';
+
+                // 監聽輸入事件：更新已填寫數量 & 支援 Enter 跳下一格
+                input.addEventListener('input', updateFilledCount);
+                input.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        const nextInput = document.getElementById(`prime-input-${i + 1}`);
+                        if (nextInput) {
+                            nextInput.focus();
+                        } else {
+                            submitAnswers();
+                        }
+                    }
+                });
+
+                // 狀態圖示 (批改後顯示勾勾或叉叉)
+                const statusIcon = document.createElement('span');
+                statusIcon.id = `status-icon-${i}`;
+                statusIcon.className = 'hidden absolute -top-1 -right-1 text-base sm:text-lg bg-white rounded-full shadow-sm';
+
+                wrapper.appendChild(badge);
+                wrapper.appendChild(input);
+                wrapper.appendChild(statusIcon);
+                grid.appendChild(wrapper);
+            }
+        }
+
+        // 更新已填寫的格子數量
+        function updateFilledCount() {
+            const inputs = document.querySelectorAll('.prime-input');
+            let count = 0;
+            inputs.forEach(inp => {
+                if (inp.value.trim() !== '') {
+                    count++;
+                }
+            });
+            document.getElementById('filled-count').textContent = `${count} / 25`;
+        }
+
+        // 開始遊戲
+        function startGame() {
+            const nameInput = document.getElementById('student-name');
+            const name = nameInput.value.trim();
+
+            if (!name) {
+                showToast("請先輸入你的姓名再開始挑戰喔！");
+                nameInput.classList.add('animate-shake', 'border-rose-400');
+                setTimeout(() => nameInput.classList.remove('animate-shake', 'border-rose-400'), 400);
+                nameInput.focus();
+                return;
+            }
+
+            studentName = name;
+            document.getElementById('display-name').textContent = studentName;
+
+            // 切換畫面
+            document.getElementById('welcome-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            document.getElementById('result-banner').classList.add('hidden');
+            document.getElementById('legend-box').classList.add('hidden');
+            document.getElementById('submit-btn').classList.remove('hidden');
+            document.getElementById('clear-btn').classList.remove('hidden');
+            document.getElementById('restart-btn').classList.add('hidden');
+
+            // 重置輸入框與計時器
+            isSubmitted = false;
+            clearInputs(false);
+            secondsElapsed = 0;
+            updateTimerDisplay();
+
+            // 自動聚焦第一格
+            document.getElementById('prime-input-0').focus();
+
+            // 啟動計時器
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                secondsElapsed++;
+                updateTimerDisplay();
+            }, 1000);
+        }
+
+        // 清空輸入框
+        function clearInputs(showMsg = true) {
+            if (isSubmitted) return;
+            const inputs = document.querySelectorAll('.prime-input');
+            inputs.forEach((inp, idx) => {
+                inp.value = '';
+                inp.disabled = false;
+                inp.className = 'prime-input w-full h-12 sm:h-14 text-center text-xl sm:text-2xl font-black text-indigo-700 bg-indigo-50/60 border-3 border-indigo-200 rounded-2xl focus:border-indigo-500 focus:bg-white focus:outline-none transition-all';
+                const icon = document.getElementById(`status-icon-${idx}`);
+                icon.classList.add('hidden');
+            });
+            updateFilledCount();
+            if (showMsg) showToast("已清空所有格子！", true);
+        }
+
+        // 格式化時間 (秒 -> MM:SS)
+        function formatTime(totalSeconds) {
+            const mins = Math.floor(totalSeconds / 60).toString().padStart(2, '0');
+            const secs = (totalSeconds % 60).toString().padStart(2, '0');
+            return `${mins}:${secs}`;
+        }
+
+        function updateTimerDisplay() {
+            document.getElementById('timer-display').textContent = formatTime(secondsElapsed);
+        }
+
+        // 交卷並批改答案
+        function submitAnswers() {
+            if (isSubmitted) return;
+
+            // 停止計時
+            clearInterval(timerInterval);
+            isSubmitted = true;
+
+            const inputs = document.querySelectorAll('.prime-input');
+            const seenPrimes = new Set(); // 用來記錄已經算過分數的質數，避免重複填寫同一個質數
+            let correctCount = 0;
+
+            inputs.forEach((inp, idx) => {
+                inp.disabled = true; // 鎖定輸入框
+                const rawVal = inp.value.trim();
+                const num = parseInt(rawVal, 10);
+                const statusIcon = document.getElementById(`status-icon-${idx}`);
+                statusIcon.classList.remove('hidden');
+
+                // 判斷是否為100以內質數，且沒有重複填寫
+                if (rawVal !== '' && !isNaN(num) && PRIMES_UNDER_100.includes(num) && !seenPrimes.has(num)) {
+                    // 正確！
+                    seenPrimes.add(num);
+                    correctCount++;
+                    inp.className = 'prime-input w-full h-12 sm:h-14 text-center text-xl sm:text-2xl font-black text-emerald-800 bg-emerald-100 border-4 border-emerald-500 rounded-2xl';
+                    statusIcon.textContent = '✅';
+                } else {
+                    // 錯誤（非質數、超過100、空白、或重複填寫）
+                    inp.className = 'prime-input w-full h-12 sm:h-14 text-center text-xl sm:text-2xl font-black text-rose-800 bg-rose-100 border-4 border-rose-500 rounded-2xl';
+                    statusIcon.textContent = '❌';
+                }
+            });
+
+            // 找出漏掉的質數
+            const missedPrimes = PRIMES_UNDER_100.filter(p => !seenPrimes.has(p));
+
+            // 顯示成績看板
+            const resultBanner = document.getElementById('result-banner');
+            const resultTitle = document.getElementById('result-title');
+            const scoreDisplay = document.getElementById('score-display');
+            const finalTimeDisplay = document.getElementById('final-time-display');
+            const missedBox = document.getElementById('missed-primes-box');
+            const missedList = document.getElementById('missed-primes-list');
+
+            scoreDisplay.textContent = `${correctCount} 個正確 (共 25 個)`;
+            finalTimeDisplay.textContent = formatTime(secondsElapsed);
+
+            if (correctCount === 25) {
+                resultTitle.textContent = `🏆 太神啦！${studentName} 全部答對！滿分小博士！ 🏆`;
+                missedBox.classList.add('hidden');
+            } else if (correctCount >= 20) {
+                resultTitle.textContent = `🌟 好厲害！${studentName} 答對了 ${correctCount} 個！就差一點點！`;
+            } else {
+                resultTitle.textContent = `💪 加油！${studentName} 答對了 ${correctCount} 個，再接再厲！`;
+            }
+
+            // 如果有漏掉的質數，顯示出來幫助學習
+            if (missedPrimes.length > 0) {
+                missedBox.classList.remove('hidden');
+                missedList.innerHTML = '';
+                missedPrimes.forEach(p => {
+                    const tag = document.createElement('span');
+                    tag.className = 'bg-amber-100 text-amber-800 border border-amber-300 font-black px-3 py-1 rounded-xl text-sm sm:text-base';
+                    tag.textContent = p;
+                    missedList.appendChild(tag);
+                });
+            }
+
+            resultBanner.classList.remove('hidden');
+            document.getElementById('legend-box').classList.remove('hidden');
+            document.getElementById('submit-btn').classList.add('hidden');
+            document.getElementById('clear-btn').classList.add('hidden');
+            document.getElementById('restart-btn').classList.remove('hidden');
+
+            // 滾動到最上方看成績
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            // 儲存成績到英雄榜
+            saveScoreToLeaderboard(studentName, correctCount, secondsElapsed);
+        }
+
+        // 返回歡迎畫面重新挑戰
+        function resetToWelcome() {
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('welcome-screen').classList.remove('hidden');
+        }
+
+        // 讀取英雄榜資料
+        function getLeaderboard() {
+            try {
+                const data = localStorage.getItem('grade4_prime_leaderboard');
+                if (data) {
+                    return JSON.parse(data);
+                }
+            } catch (e) {
+                console.error("讀取英雄榜失敗", e);
+            }
+            return [...DEFAULT_LEADERBOARD];
+        }
+
+        // 儲存成績並重新排序英雄榜
+        function saveScoreToLeaderboard(name, score, time) {
+            const list = getLeaderboard();
+            const today = new Date();
+            const dateStr = `${today.getMonth() + 1}/${today.getDate()}`;
+
+            list.push({
+                name: name,
+                score: score,
+                time: time,
+                date: dateStr,
+                isNew: true
+            });
+
+            // 排序規則：1. 答對題數多者優先 2. 同分時時間短者優先
+            list.sort((a, b) => {
+                if (b.score !== a.score) {
+                    return b.score - a.score;
+                }
+                return a.time - b.time;
+            });
+
+            // 只保留前 15 名
+            const topList = list.slice(0, 15);
+
+            try {
+                // 儲存前移除 isNew 標記
+                const toSave = topList.map(({ isNew, ...rest }) => rest);
+                localStorage.setItem('grade4_prime_leaderboard', JSON.stringify(toSave));
+            } catch (e) {
+                console.error("儲存英雄榜失敗", e);
+            }
+
+            renderLeaderboard(topList);
+        }
+
+        // 渲染英雄榜表格
+        function renderLeaderboard(customList = null) {
+            const list = customList || getLeaderboard();
+            const tbody = document.getElementById('leaderboard-body');
+            tbody.innerHTML = '';
+
+            if (list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400">目前還沒有紀錄，快來搶下第一名吧！</td></tr>`;
+                return;
+            }
+
+            list.forEach((entry, index) => {
+                const tr = document.createElement('tr');
+                tr.className = entry.isNew ? 'bg-amber-100/70 transition-colors' : 'hover:bg-slate-50 transition-colors';
+
+                // 前三名獎牌圖示
+                let rankBadge = `<span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-slate-200 text-slate-600 text-sm">${index + 1}</span>`;
+                if (index === 0) rankBadge = `<span class="text-2xl" title="第一名">🥇</span>`;
+                else if (index === 1) rankBadge = `<span class="text-2xl" title="第二名">🥈</span>`;
+                else if (index === 2) rankBadge = `<span class="text-2xl" title="第三名">🥉</span>`;
+
+                tr.innerHTML = `
+                    <td class="py-3 px-4">${rankBadge}</td>
+                    <td class="py-3 px-4 text-indigo-700 font-black">
+                        ${escapeHTML(entry.name)}
+                        ${entry.isNew ? '<span class="ml-2 text-xs bg-rose-500 text-white px-2 py-0.5 rounded-full">最新</span>' : ''}
+                    </td>
+                    <td class="py-3 px-4">
+                        <span class="bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded-xl">
+                            ${entry.score} 個正確
+                        </span>
+                    </td>
+                    <td class="py-3 px-4 font-mono text-amber-700">${formatTime(entry.time)}</td>
+                    <td class="py-3 px-4 text-slate-400 text-sm hidden sm:table-cell">${entry.date}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // 開啟管理員驗證視窗
+        function openAdminModal() {
+            const modal = document.getElementById('admin-modal');
+            const pwdInput = document.getElementById('admin-password');
+            pwdInput.value = '';
+            modal.classList.remove('hidden');
+            pwdInput.focus();
+        }
+
+        // 關閉管理員驗證視窗
+        function closeAdminModal() {
+            document.getElementById('admin-modal').classList.add('hidden');
+        }
+
+        // 支援在密碼框按 Enter 確認
+        document.getElementById('admin-password')?.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                verifyAndClearLeaderboard();
+            }
+        });
+
+        // 驗證密碼並清除英雄榜紀錄
+        function verifyAndClearLeaderboard() {
+            const pwdInput = document.getElementById('admin-password');
+            if (pwdInput.value === ADMIN_PASSWORD) {
+                try {
+                    localStorage.setItem('grade4_prime_leaderboard', JSON.stringify([]));
+                    renderLeaderboard([]);
+                    closeAdminModal();
+                    showToast("管理員驗證成功，已清除英雄榜紀錄！", true);
+                } catch (e) {
+                    console.error(e);
+                }
+            } else {
+                showToast("密碼錯誤，只有管理員可以清除紀錄喔！");
+                pwdInput.value = '';
+                pwdInput.classList.add('animate-shake', 'border-rose-400');
+                setTimeout(() => pwdInput.classList.remove('animate-shake', 'border-rose-400'), 400);
+                pwdInput.focus();
+            }
+        }
+
+        // 防止 XSS 攻擊的字串轉義
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                "'": '&#39;',
+                '"': '&quot;'
+            }[tag] || tag));
+        }
+    </script>
+</body>
+</html>
